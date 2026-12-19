@@ -52,9 +52,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          projectPath: .
           tagName: v__VERSION__
           releaseName: 'Timersystem v__VERSION__'
-          releaseBody: 'Timersystem desktop app (macOS, Windows, Linux).'
+          releaseBody: 'Timersystem desktop app (macOS, Windows, Linux). Includes full-screen timer alert and background tray mode.'
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

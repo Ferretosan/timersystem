@@ -2,9 +2,9 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Timersystem",
   "version": "0.1.0",
-  "identifier": "com.timersystem.app",
+  "identifier": "com.ferretosan.timersystem",
   "build": {
-    "frontendDist": ".."
+    "frontendDist": "../ui"
   },
   "app": {
     "withGlobalTauri": true,

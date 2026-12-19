@@ -25,14 +25,12 @@ cargo install tauri-cli --version "^2"
 Then run the app:
 
 ```sh
-cd src-tauri
 cargo tauri dev
 ```
 
 ## Build
 
 ```sh
-cd src-tauri
 cargo tauri build
 ```
 

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timersystem</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="wordmark" aria-label="Timersystem">
+        <span class="wm-timer">TIMER</span><span class="wm-system">SYSTEM</span>
+      </div>
+      <p class="tagline">Background timer</p>
+    </header>
+
+    <main class="card">
+      <div class="display-wrap">
+        <div class="display-label">TIME REMAINING</div>
+        <div class="display" aria-live="polite">
+          <span id="display">00:05:00</span>
+        </div>
+        <p class="status" id="status">Set a time and press Start.</p>
+      </div>
+
+      <div class="section-label">SET TIMER</div>
+      <div class="inputs">
+        <label class="field">
+          <span class="field-label">HOURS</span>
+          <input id="hours" type="number" min="0" max="99" value="0" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span class="field-label">MINUTES</span>
+          <input id="minutes" type="number" min="0" max="59" value="5" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span class="field-label">SECONDS</span>
+          <input id="seconds" type="number" min="0" max="59" value="0" inputmode="numeric">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="start-btn" class="btn primary">START</button>
+        <button id="pause-btn" class="btn" disabled>PAUSE</button>
+        <button id="reset-btn" class="btn">RESET</button>
+      </div>
+    </main>
+
+    <p class="hint">When the timer finishes, a full-screen alert appears. Closing this window keeps the timer running in the background.</p>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>

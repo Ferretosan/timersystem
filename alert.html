@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time's up - Timersystem</title>
+  <style>
+    :root {
+      --blue: #0078d4;
+      --blue-dark: #005fa8;
+      --blue-deep: #004e8c;
+      --bg: #0f2e52;
+      --bg2: #123a66;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+    }
+    body {
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(180deg, var(--bg2) 0%, var(--bg) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      overflow: hidden;
+    }
+    .panel {
+      width: min(900px, 100%);
+      padding: 24px 8px;
+    }
+    .eyebrow {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #9ec9f5;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(64px, 12vw, 140px);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .message {
+      margin: 28px 0 0;
+      font-size: clamp(18px, 2.4vw, 28px);
+      color: #d7e8f8;
+      max-width: 700px;
+      line-height: 1.4;
+    }
+    .time {
+      margin-top: 18px;
+      font-size: 16px;
+      color: #aecdEA;
+      letter-spacing: 0.04em;
+      min-height: 22px;
+    }
+    .actions {
+      margin-top: 44px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 2px solid transparent;
+      border-radius: 0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 16px 28px;
+      min-width: 180px;
+      cursor: pointer;
+      transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+    .btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .btn.primary:hover { background: #1a86db; border-color: #1a86db; }
+    .btn.primary:active { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn.secondary {
+      background: transparent;
+      color: #fff;
+      border-color: rgba(255,255,255,0.75);
+    }
+    .btn.secondary:hover { background: rgba(255,255,255,0.1); }
+    .btn.secondary:active { background: rgba(255,255,255,0.18); }
+    .footer-note {
+      position: fixed;
+      left: 32px;
+      bottom: 24px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 0.04em;
+    }
+    .accent-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #2b9af3;
+    }
+  </style>
+</head>
+<body>
+  <div class="accent-bar" aria-hidden="true"></div>
+  <main class="panel" role="alertdialog" aria-labelledby="title" aria-describedby="message">
+    <div class="eyebrow">Timersystem</div>
+    <h1 id="title">Time's up</h1>
+    <p class="message" id="message">Your timer has finished.</p>
+    <div class="time" id="time"></div>
+    <div class="actions">
+      <button id="dismiss-btn" class="btn primary" autofocus>Dismiss</button>
+      <button id="open-btn" class="btn secondary">Open timer</button>
+    </div>
+  </main>
+  <div class="footer-note">Press Enter or Esc to dismiss</div>
+
+  <script>
+    (function () {
+      const tauri = window.__TAURI__ || null;
+      const invoke = tauri?.core?.invoke || null;
+      const timeEl = document.getElementById('time');
+      const dismissBtn = document.getElementById('dismiss-btn');
+      const openBtn = document.getElementById('open-btn');
+
+      function showTime() {
+        const d = new Date();
+        timeEl.textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+      showTime();
+      setInterval(showTime, 15000);
+
+      async function dismiss() {
+        if (invoke) {
+          try {
+            await invoke('dismiss_alert');
+            return;
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        window.close();
+      }
+
+      async function openTimer() {
+        if (invoke) {
+          try {
+            await invoke('show_main_window');
+          } catch (e) {
+            console.error(e);
+          }
+        }
+        await dismiss();
+      }
+
+      dismissBtn.addEventListener('click', dismiss);
+      openBtn.addEventListener('click', openTimer);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Enter') {
+          e.preventDefault();
+          dismiss();
+        }
+      });
+
+      // Try to grab attention (best-effort; OS may limit)
+      window.focus();
+    })();
+  </script>
+</body>
+</html>

@@ -3,47 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
   <title>Timersystem</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app">
     <header class="header">
-      <div class="wordmark" aria-label="Timersystem">
-        <span class="wm-timer">TIMER</span><span class="wm-system">SYSTEM</span>
+      <div class="brand">
+        <div class="wordmark" aria-label="Timersystem">
+          <span class="wm-timer">Timer</span><span class="wm-system">system</span>
+        </div>
+        <p class="tagline">A simple background timer</p>
       </div>
-      <p class="tagline">Background timer</p>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle dark mode">
+        <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+        <span class="theme-toggle-text">Theme</span>
+      </button>
     </header>
 
     <main class="card">
       <div class="display-wrap">
-        <div class="display-label">TIME REMAINING</div>
+        <div class="display-label">Time remaining</div>
         <div class="display" aria-live="polite">
           <span id="display">00:05:00</span>
         </div>
         <p class="status" id="status">Set a time and press Start.</p>
       </div>
 
-      <div class="section-label">SET TIMER</div>
+      <div class="section-label">Set timer</div>
       <div class="inputs">
         <label class="field">
-          <span class="field-label">HOURS</span>
+          <span class="field-label">Hours</span>
           <input id="hours" type="number" min="0" max="99" value="0" inputmode="numeric">
         </label>
         <label class="field">
-          <span class="field-label">MINUTES</span>
+          <span class="field-label">Minutes</span>
           <input id="minutes" type="number" min="0" max="59" value="5" inputmode="numeric">
         </label>
         <label class="field">
-          <span class="field-label">SECONDS</span>
+          <span class="field-label">Seconds</span>
           <input id="seconds" type="number" min="0" max="59" value="0" inputmode="numeric">
         </label>
       </div>
 
       <div class="actions">
-        <button id="start-btn" class="btn primary">START</button>
-        <button id="pause-btn" class="btn" disabled>PAUSE</button>
-        <button id="reset-btn" class="btn">RESET</button>
+        <button id="start-btn" class="btn primary">Start</button>
+        <button id="pause-btn" class="btn" disabled>Pause</button>
+        <button id="reset-btn" class="btn">Reset</button>
       </div>
     </main>
 

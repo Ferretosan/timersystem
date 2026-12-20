@@ -7,6 +7,11 @@
   const startBtn = document.getElementById('start-btn');
   const pauseBtn = document.getElementById('pause-btn');
   const resetBtn = document.getElementById('reset-btn');
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeToggleText = themeToggle ? themeToggle.querySelector('.theme-toggle-text') : null;
+
+  const THEME_KEY = 'timersystem-theme';
+  const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   let totalSeconds = 5 * 60;
   let remainingSeconds = totalSeconds;
@@ -20,6 +25,56 @@
 
   function clamp(n, min, max) {
     return Math.min(max, Math.max(min, n));
+  }
+
+  function getStoredTheme() {
+    try {
+      const value = localStorage.getItem(THEME_KEY);
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function systemTheme() {
+    return media && media.matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme, persist) {
+    const resolved = theme === 'dark' || theme === 'light' ? theme : systemTheme();
+    document.documentElement.setAttribute('data-theme', resolved);
+    if (themeToggle) {
+      const isDark = resolved === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggle.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      if (themeToggleText) themeToggleText.textContent = isDark ? 'Dark' : 'Light';
+    }
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, resolved);
+      } catch {
+        // ignore storage failures
+      }
+    }
+  }
+
+  function initTheme() {
+    const stored = getStoredTheme();
+    applyTheme(stored || systemTheme(), false);
+    if (media) {
+      const onChange = () => {
+        if (!getStoredTheme()) applyTheme(systemTheme(), false);
+      };
+      if (media.addEventListener) media.addEventListener('change', onChange);
+      else if (media.addListener) media.addListener(onChange);
+    }
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme') || systemTheme();
+        applyTheme(current === 'dark' ? 'light' : 'dark', true);
+      });
+    }
   }
 
   function readInputs() {
@@ -85,11 +140,13 @@
     if (document.getElementById('fallback-popup')) return;
     const overlay = document.createElement('div');
     overlay.id = 'fallback-popup';
-    overlay.style.cssText = 'position:fixed;inset:0;background:#0f2e52;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;z-index:9999;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-align:center;padding:24px;';
-    overlay.innerHTML = '<div style="font-size:14px;letter-spacing:0.16em;text-transform:uppercase;color:#9ec9f5;">Timersystem</div>'
-      + '<div style="font-size:72px;font-weight:300;line-height:1;">TIME\'S UP</div>'
-      + '<div style="font-size:18px;color:#d7e8f8;max-width:520px;">Your timer has finished.</div>'
-      + '<button id="fallback-dismiss" style="margin-top:16px;padding:14px 28px;font-size:14px;font-weight:700;letter-spacing:0.06em;border:none;border-radius:0;background:#0078d4;color:#fff;cursor:pointer;">DISMISS</button>';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,36,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;z-index:9999;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;';
+    overlay.innerHTML = '<div style="width:min(560px,100%);background:#182232;border:1px solid rgba(255,255,255,0.12);border-radius:28px;padding:32px 28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.35);">'
+      + '<div style="font-size:13px;letter-spacing:0.04em;font-weight:700;color:#8fb7ff;margin-bottom:10px;">Timersystem</div>'
+      + '<div style="font-size:52px;font-weight:700;line-height:1;letter-spacing:-0.03em;">Time\'s up</div>'
+      + '<div style="font-size:17px;color:#c3d2e8;margin-top:16px;">Your timer has finished.</div>'
+      + '<button id="fallback-dismiss" style="margin-top:24px;padding:14px 24px;font-size:15px;font-weight:700;border:none;border-radius:16px;background:#2f7df4;color:#fff;cursor:pointer;">Dismiss</button>'
+      + '</div>';
     document.body.appendChild(overlay);
     document.getElementById('fallback-dismiss').addEventListener('click', () => overlay.remove());
   }
@@ -103,7 +160,7 @@
     setInputsDisabled(false);
     startBtn.disabled = false;
     pauseBtn.disabled = true;
-    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.textContent = 'Pause';
     setStatus("Time's up.");
     await notifyFinished();
   }
@@ -133,7 +190,7 @@
     setInputsDisabled(true);
     startBtn.disabled = true;
     pauseBtn.disabled = false;
-    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.textContent = 'Pause';
     setStatus('Timer running. Closing this window keeps it running in the background.');
     render();
     stopTick();
@@ -148,7 +205,7 @@
     running = false;
     endAt = null;
     startBtn.disabled = false;
-    pauseBtn.textContent = 'RESUME';
+    pauseBtn.textContent = 'Resume';
     setStatus('Paused.');
     render();
   }
@@ -158,7 +215,7 @@
     running = true;
     endAt = Date.now() + remainingSeconds * 1000;
     startBtn.disabled = true;
-    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.textContent = 'Pause';
     setStatus('Timer running. Closing this window keeps it running in the background.');
     stopTick();
     timerId = setInterval(tick, 250);
@@ -174,13 +231,13 @@
     setInputsDisabled(false);
     startBtn.disabled = false;
     pauseBtn.disabled = true;
-    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.textContent = 'Pause';
     setStatus('Set a time and press Start.');
     render();
   }
 
   startBtn.addEventListener('click', () => {
-    if (!running && pauseBtn.textContent === 'RESUME' && remainingSeconds > 0) {
+    if (!running && pauseBtn.textContent === 'Resume' && remainingSeconds > 0) {
       resume();
       return;
     }
@@ -197,7 +254,7 @@
   // When inputs change while idle, update display
   function onInputChange() {
     if (running) return;
-    if (pauseBtn.textContent === 'RESUME') {
+    if (pauseBtn.textContent === 'Resume') {
       // paused; don't auto-reset display
       return;
     }
@@ -217,6 +274,7 @@
   }
 
   // Initialize
+  initTheme();
   totalSeconds = readInputs();
   remainingSeconds = totalSeconds;
   render();
